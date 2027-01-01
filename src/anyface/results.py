@@ -17,6 +17,7 @@ AUDIO_SUFFIXES = {".wav", ".mp3", ".ogg", ".m4a", ".flac", ".aac"}
 VIDEO_SUFFIXES = {".mp4", ".webm", ".mov", ".m4v", ".ogv"}
 MAX_TABLE_ROWS = 500
 WEB_ADDRESS = re.compile(r"""\bhttps?://[^\s<>"\\]+""", re.IGNORECASE)
+HEX_COLOR = re.compile(r"#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{5})?\\Z")
 CLOSING_BRACKETS = {")": "(", "]": "[", "}": "{"}
 
 Linker = Callable[["Path | bytes | io.BytesIO", "str | None"], "tuple[str, str]"]
@@ -143,6 +144,15 @@ def is_number(value: Any) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool)
 
 
+def color_swatch(text: str) -> str:
+    if HEX_COLOR.fullmatch(text) is None:
+        return ""
+    return (
+        '<span aria-hidden="true" style="display:inline-block;width:1em;height:1em;vertical-align:middle;'
+        f"margin-right:.4em;border:1px solid currentColor;background-color:{text}"></span>"
+    )
+
+
 def table_cell(value: Any) -> str:
     plain = to_jsonable(value)
     if plain is None:
@@ -150,7 +160,7 @@ def table_cell(value: Any) -> str:
     if is_number(plain):
         return f'<td class="number">{escape(str(plain))}</td>'
     text = plain if isinstance(plain, str) else json.dumps(plain, ensure_ascii=False)
-    return f"<td>{linked_text(text)}</td>"
+    return f"<td>{color_swatch(text)}{linked_text(text)}</td>"
 
 
 def linked_text(text: str) -> str:
@@ -193,7 +203,8 @@ def text_block(value: Any) -> str:
     text = to_text(value)
     if text is None:
         return "<p>Done.</p>"
-    return output_block(text)
+    swatch = color_swatch(text)
+    return output_block(text, f"{swatch}{escape(text)}") if swatch else output_block(text)
 
 
 def error_box(message: str, autofocus: bool = False) -> str:
