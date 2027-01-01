@@ -17,7 +17,7 @@ AUDIO_SUFFIXES = {".wav", ".mp3", ".ogg", ".m4a", ".flac", ".aac"}
 VIDEO_SUFFIXES = {".mp4", ".webm", ".mov", ".m4v", ".ogv"}
 MAX_TABLE_ROWS = 500
 WEB_ADDRESS = re.compile(r"""\bhttps?://[^\s<>"\\]+""", re.IGNORECASE)
-HEX_COLOR = re.compile(r"#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{5})?\\Z")
+HEX_COLOR = re.compile(r"#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{5})?\Z")
 CLOSING_BRACKETS = {")": "(", "]": "[", "}": "{"}
 
 Linker = Callable[["Path | bytes | io.BytesIO", "str | None"], "tuple[str, str]"]
@@ -149,7 +149,7 @@ def color_swatch(text: str) -> str:
         return ""
     return (
         '<span aria-hidden="true" style="display:inline-block;width:1em;height:1em;vertical-align:middle;'
-        f"margin-right:.4em;border:1px solid currentColor;background-color:{text}"></span>"
+        f'margin-right:.4em;border:1px solid currentColor;background-color:{text}"></span>'
     )
 
 
